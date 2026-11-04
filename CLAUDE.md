@@ -6,7 +6,8 @@ Sitio estático (HTML + CSS planos, sin build) con las políticas de privacidad 
 
 ```
 index.html                    # Portada con la lista de apps
-assets/style.css              # Estilos compartidos (claro/oscuro, color por app)
+assets/style.css              # Estilos compartidos (claro/oscuro, color por app, movimiento)
+assets/motion.js              # Resalta en el índice la sección que se lee (local, sin dependencias)
 assets/img/<slug>/            # Capturas originales de cada app (no se publican)
 assets/img/<slug>/web/        # Capturas optimizadas (WebP 480 px) que usan las páginas
 <slug>/index.html             # Una política por app
@@ -45,6 +46,9 @@ Estilo landing de app, una sola marca IronDroid; cada app cambia solo color y ca
 - **Política**: barra superior → hero (icono, package ID, titular, frase, botones Google Play / política, 3 teléfonos) → carrusel "Así se ve" → política con índice lateral sticky (los `<h3>` llevan `id`) → pie con contacto.
 - **Teléfonos**: componente `.phone` (marco CSS) que contiene la captura completa, sin recortar. Hero: izquierda, centro y derecha; el índice 0 de `web/` es la captura principal.
 - **Icono**: el original va en `assets/img/<slug>/icon.png` (512×512, no se sube) y las páginas usan `assets/img/<slug>/web/icon.webp` (192 px). Se muestra sobre un cuadrado blanco (`.icon.has-img`) porque los iconos tienen formas y fondos distintos.
+- **Movimiento** (al final de `style.css`, criterio de Emil Kowalski): curvas `--ease-out` / `--ease-in-out`, solo `transform`/`opacity` (y las propiedades `translate`/`scale`, para no chocar con los `rotate` de los teléfonos). Entrada escalonada del hero y de las tarjetas de la portada, teléfonos que suben y flotan, `:active` con `scale(.97)`, hover solo con `(hover:hover) and (pointer:fine)`. Barra de progreso y títulos que aparecen con scroll-driven animations (`@supports`, sin JS; sin soporte se ve estático). Los párrafos de la política no se animan. Con `prefers-reduced-motion` se anulan `--rise`, `--rise-lg` y `--pop` (solo desvanecen) y no hay flotación.
+- **3D** (CSS puro + `motion.js`): los teléfonos tienen grosor falso (`.phone::after` en `translateZ(-9px)` con `z-index:-1`; sin el `z-index` se pinta sobre la captura cuando la capa se aplana por `opacity`). El hero es un abanico con `translateZ` y el fondo `.phones::before` va detrás en Z (si queda en z=0 se cruza con los laterales y corta los teléfonos). Con ratón, el hero y el teléfono de cada tarjeta de la portada se inclinan hacia el puntero con suavizado (`motion.js`, solo `(hover:hover) and (pointer:fine)` y sin movimiento reducido). El carrusel gira cada captura en Y con `rotate: 0 1 0 Xdeg` y `animation-timeline:view(inline)`. En táctil queda la pose 3D estática.
+- Probar el diseño con Playwright (instalado fuera del repo, en `~/.cache/irondroid-playwright`; servir el sitio con `python3 -m http.server` desde la raíz).
 - Modo oscuro automático (`prefers-color-scheme`), diseño adaptable a móvil, `prefers-reduced-motion` respetado.
 
 ## Publicación
